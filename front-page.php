@@ -163,7 +163,31 @@ $kpibi_hero_img = kpibi_f( 'hero_image', '' );
 					<div class="client-logo-placeholder"><?php echo esc_html( kpibi_f( "temo{$i}_client", $d[0] ) ); ?></div>
 					<?php echo $kpibi_stars; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped ?>
 					<blockquote><?php echo esc_html( kpibi_f( "temo{$i}_quote", $d[1] ) ); ?></blockquote>
-					<div class="temoignage-author"><div class="author-avatar"><?php echo esc_html( $initials ); ?></div><div class="author-info"><strong><?php echo esc_html( $nom ); ?></strong><span><?php echo esc_html( kpibi_f( "temo{$i}_role", $d[3] ) ); ?></span></div></div>
+					<?php
+					/*
+					 * Attribution sur TROIS lignes : nom, titre, fonction
+					 * (demande de Phil, 7 août 2026).
+					 *
+					 * Le champ `temo{n}_role` contient déjà « Titre, Fonction ».
+					 * On coupe donc à la PREMIÈRE virgule plutôt que d'ajouter un
+					 * champ : le client garde un seul champ à remplir, la virgule
+					 * lui sert de séparateur, et les quatre valeurs en base
+					 * (deux langues × trois témoignages) sont déjà au bon format.
+					 *
+					 * Sans virgule, tout reste sur une seule ligne : aucune
+					 * régression si quelqu'un saisit un rôle simple.
+					 */
+					$kpibi_role  = kpibi_f( "temo{$i}_role", $d[3] );
+					$kpibi_coupe = strpos( $kpibi_role, ',' );
+					if ( false !== $kpibi_coupe ) {
+						$kpibi_role_titre    = trim( substr( $kpibi_role, 0, $kpibi_coupe ) );
+						$kpibi_role_fonction = trim( substr( $kpibi_role, $kpibi_coupe + 1 ) );
+					} else {
+						$kpibi_role_titre    = $kpibi_role;
+						$kpibi_role_fonction = '';
+					}
+					?>
+					<div class="temoignage-author"><div class="author-avatar"><?php echo esc_html( $initials ); ?></div><div class="author-info"><strong><?php echo esc_html( $nom ); ?></strong><span><?php echo esc_html( $kpibi_role_titre ); ?></span><?php if ( '' !== $kpibi_role_fonction ) : ?><span><?php echo esc_html( $kpibi_role_fonction ); ?></span><?php endif; ?></div></div>
 				</article>
 			<?php endfor; ?>
 		</div>

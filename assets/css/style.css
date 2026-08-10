@@ -205,8 +205,14 @@ a { text-decoration: none; color: inherit; }
 
    `line-height` est fixée ici plutôt que laissée en héritage (1.65 du corps de
    texte) pour que min-height vaille exactement deux lignes : 2 × 1.65em = 3.3em.
-   Les deux valeurs vont donc de pair, modifier l'une demande de revoir l'autre. */
-.author-info span { font-size: 13px; color: var(--slate-500); display: block; line-height: 1.65; min-height: 3.3em; }
+   Les deux valeurs vont donc de pair, modifier l'une demande de revoir l'autre.
+
+   MISE À JOUR du 7 août 2026 : l'attribution est passée à TROIS lignes, nom
+   puis titre puis fonction, chacune dans son propre élément. Le plancher de deux
+   lignes appartient donc au CONTENEUR et non à chaque ligne, sinon chaque span
+   réserverait deux lignes et la carte doublerait de hauteur. */
+.author-info span { font-size: 13px; color: var(--slate-500); display: block; line-height: 1.65; }
+.author-info { min-height: 5.2em; }
 
 /* CTA */
 .section-cta { padding: 112px 0; background: var(--black-900); position: relative; overflow: hidden; text-align: center; }
