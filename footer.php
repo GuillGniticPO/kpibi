@@ -52,11 +52,47 @@ if ( '' === $kpibi_privacy_url ) {
 }
 if ( '' === $kpibi_privacy_url ) {
 	$kpibi_privacy_page = get_page_by_path( 'politique-de-confidentialite' );
-	$kpibi_privacy_url  = $kpibi_privacy_page ? (string) get_permalink( $kpibi_privacy_page ) : '';
+	if ( $kpibi_privacy_page ) {
+		$kpibi_privacy_id = $kpibi_privacy_page->ID;
+		// Suivre la traduction : depuis qu'une version anglaise existe
+		// (Privacy Policy, liée dans Polylang), le pied de page anglais doit
+		// y mener plutôt qu'à la page française. Même motif que kpibi_link().
+		if ( function_exists( 'pll_get_post' ) && function_exists( 'pll_current_language' ) ) {
+			$kpibi_privacy_tr = pll_get_post( $kpibi_privacy_id, pll_current_language() );
+			if ( $kpibi_privacy_tr ) {
+				$kpibi_privacy_id = $kpibi_privacy_tr;
+			}
+		}
+		$kpibi_privacy_url = (string) get_permalink( $kpibi_privacy_id );
+	} else {
+		$kpibi_privacy_url = '';
+	}
 }
-// Lien vers la politique de témoins (cookies) générée par Complianz.
-$kpibi_cookie_page  = get_page_by_path( 'politique-de-temoins-ca' );
-$kpibi_cookie_url   = $kpibi_cookie_page ? get_permalink( $kpibi_cookie_page ) : '';
+/*
+ * Lien vers la politique de témoins (cookies) générée par Complianz.
+ *
+ * Comme pour la politique de confidentialité juste au-dessus, on suit la
+ * traduction : sans ça, le pied de page anglais mène à la page française
+ * (relevé par Phil le 7 août 2026).
+ *
+ * ⚠️ Au 7 août 2026, Complianz n'a généré QUE la version française : le
+ * sitemap ne contient que /politique-de-temoins-ca/. pll_get_post() retourne
+ * donc la page française sur les deux langues, et le lien reste français
+ * jusqu'à ce que la version anglaise soit générée dans Complianz. Ce code est
+ * la moitié de la correction ; l'autre moitié est une configuration du plugin.
+ */
+$kpibi_cookie_page = get_page_by_path( 'politique-de-temoins-ca' );
+$kpibi_cookie_url  = '';
+if ( $kpibi_cookie_page ) {
+	$kpibi_cookie_id = $kpibi_cookie_page->ID;
+	if ( function_exists( 'pll_get_post' ) && function_exists( 'pll_current_language' ) ) {
+		$kpibi_cookie_tr = pll_get_post( $kpibi_cookie_id, pll_current_language() );
+		if ( $kpibi_cookie_tr ) {
+			$kpibi_cookie_id = $kpibi_cookie_tr;
+		}
+	}
+	$kpibi_cookie_url = (string) get_permalink( $kpibi_cookie_id );
+}
 $kpibi_cookie_label = kpibi__( 'Politique de cookies' );
 ?>
 </main>

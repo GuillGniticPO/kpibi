@@ -63,20 +63,50 @@ function kpibi_register_blogue_fields() {
 	$fields[] = $txt( 'blogue_cta_btn2_url', 'Bouton 2 — lien', 'forfait.html' );
 	$fields[] = $txt( 'blogue_cta_garantie', 'Ligne de garantie', 'Sans engagement · Réponse en moins de 24h · Expertise locale québécoise', 90 );
 
+	/*
+	 * Localisation : la règle « page_type == posts_page » ne suffit pas en
+	 * bilingue. WordPress ne désigne qu'UNE page d'articles (Réglages >
+	 * Lecture), la française. La page /en/blog/ ne recevait donc aucun champ,
+	 * et servait les valeurs par défaut, françaises : c'est le défaut relevé
+	 * par Phil le 7 août 2026, « la page anglaise est en français ».
+	 *
+	 * On construit donc les règles en OR sur la page d'articles ET ses
+	 * traductions, résolues à l'exécution. Surtout pas d'identifiant écrit en
+	 * dur : ils diffèrent d'un environnement à l'autre (77 en dev, autre en
+	 * local). On conserve « posts_page » comme premier cas, pour que le groupe
+	 * reste rattaché même si Polylang est désactivé.
+	 */
+	$kpibi_locations = array(
+		array(
+			array(
+				'param'    => 'page_type',
+				'operator' => '==',
+				'value'    => 'posts_page',
+			),
+		),
+	);
+	$kpibi_posts_page = (int) get_option( 'page_for_posts' );
+	if ( $kpibi_posts_page && function_exists( 'pll_get_post_translations' ) ) {
+		foreach ( pll_get_post_translations( $kpibi_posts_page ) as $kpibi_trad_id ) {
+			$kpibi_trad_id = (int) $kpibi_trad_id;
+			if ( $kpibi_trad_id && $kpibi_trad_id !== $kpibi_posts_page ) {
+				$kpibi_locations[] = array(
+					array(
+						'param'    => 'page',
+						'operator' => '==',
+						'value'    => (string) $kpibi_trad_id,
+					),
+				);
+			}
+		}
+	}
+
 	acf_add_local_field_group(
 		array(
 			'key'             => 'group_kpibi_blogue',
 			'title'           => 'Page Blogue KPIBI',
 			'fields'          => $fields,
-			'location'        => array(
-				array(
-					array(
-						'param'    => 'page_type',
-						'operator' => '==',
-						'value'    => 'posts_page',
-					),
-				),
-			),
+			'location'        => $kpibi_locations,
 			'menu_order'      => 0,
 			'position'        => 'normal',
 			'style'           => 'default',

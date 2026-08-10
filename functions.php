@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit; // Sécurité : pas d'accès direct.
 }
 
-define( 'KPIBI_VERSION', '1.5.0' );
+define( 'KPIBI_VERSION', '1.5.2' );
 
 /**
  * Réglages de base du thème.

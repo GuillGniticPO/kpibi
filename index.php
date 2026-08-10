@@ -17,7 +17,20 @@ get_header();
  * d'ACF, alors que le groupe est rattaché par « page_type == posts_page » et
  * non par un identifiant de page. On désigne donc la publication à lire.
  */
-$kpibi_blog_bg = is_home() ? kpibi_f( 'blogue_hero_image', '', kpibi_posts_page_id() ) : '';
+/*
+ * Identifiant de la page « articles », résolu une seule fois.
+ *
+ * ⚠️ TOUTES les lectures blogue_* doivent le recevoir. La résolution implicite
+ * d'ACF ne fonctionne PAS ici : sur /en/blog/ les champs sont bien en base
+ * (vérifié le 7 août 2026) mais get_field() sans identifiant ne les trouve pas,
+ * et le gabarit sert alors les valeurs par défaut, françaises. C'est le défaut
+ * « la page anglaise est en français » relevé par Phil.
+ *
+ * KPIBI-35 n'avait câblé que l'image de bannière et laissé les quatorze autres
+ * lectures en suspens ; ce test-ci les tranche.
+ */
+$kpibi_blog_page = is_home() ? kpibi_posts_page_id() : false;
+$kpibi_blog_bg   = is_home() ? kpibi_f( 'blogue_hero_image', '', $kpibi_blog_page ) : '';
 ?>
 
 <section class="page-hero">
@@ -27,12 +40,12 @@ $kpibi_blog_bg = is_home() ? kpibi_f( 'blogue_hero_image', '', kpibi_posts_page_
 	<div class="page-hero-gradient"></div>
 	<div class="container"><div class="page-hero-inner">
 		<?php if ( is_home() ) : ?>
-			<p class="page-hero-label"><?php echo esc_html( kpibi_f( 'blogue_hero_label', 'Blogue · Ressources' ) ); ?></p>
+			<p class="page-hero-label"><?php echo esc_html( kpibi_f( 'blogue_hero_label', 'Blogue · Ressources', $kpibi_blog_page ) ); ?></p>
 		<?php endif; ?>
 		<?php // Une phrase par ligne (KPIBI-36, C2), appliqué après esc_html(). ?>
-		<h1><?php echo kpibi_titre_phrases( esc_html( is_home() ? kpibi_f( 'blogue_hero_titre', 'Blogue' ) : wp_get_document_title() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- titre déjà échappé, le helper n'ajoute que des <br>. ?></h1>
+		<h1><?php echo kpibi_titre_phrases( esc_html( is_home() ? kpibi_f( 'blogue_hero_titre', 'Blogue', $kpibi_blog_page ) : wp_get_document_title() ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- titre déjà échappé, le helper n'ajoute que des <br>. ?></h1>
 		<?php if ( is_home() ) : ?>
-			<p class="page-hero-sub"><?php echo esc_html( kpibi_f( 'blogue_hero_sub', "Des articles pratiques sur l'excellence opérationnelle, les KPI, l'automatisation, les applications d'affaires et les systèmes qui soutiennent la performance." ) ); ?></p>
+			<p class="page-hero-sub"><?php echo esc_html( kpibi_f( 'blogue_hero_sub', "Des articles pratiques sur l'excellence opérationnelle, les KPI, l'automatisation, les applications d'affaires et les systèmes qui soutiennent la performance.", $kpibi_blog_page ) ); ?></p>
 		<?php endif; ?>
 	</div></div>
 </section>
@@ -43,8 +56,8 @@ $kpibi_blog_bg = is_home() ? kpibi_f( 'blogue_hero_image', '', kpibi_posts_page_
 		<section class="section-blog" style="padding-bottom:0;">
 			<div class="container">
 				<div class="section-header reveal" style="margin-bottom:32px;">
-					<p class="section-label"><?php echo esc_html( kpibi_f( 'blogue_categories_label', "Catégories d'articles" ) ); ?></p>
-					<h2><?php echo esc_html( kpibi_f( 'blogue_categories_titre', 'Explorez par' ) ); ?> <strong><?php echo esc_html( kpibi_f( 'blogue_categories_titre_fort', 'thématique' ) ); ?></strong></h2>
+					<p class="section-label"><?php echo esc_html( kpibi_f( 'blogue_categories_label', "Catégories d'articles", $kpibi_blog_page ) ); ?></p>
+					<h2><?php echo esc_html( kpibi_f( 'blogue_categories_titre', 'Explorez par', $kpibi_blog_page ) ); ?> <strong><?php echo esc_html( kpibi_f( 'blogue_categories_titre_fort', 'thématique', $kpibi_blog_page ) ); ?></strong></h2>
 				</div>
 				<div class="reveal" style="display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
 					<?php foreach ( $kpibi_blog_cats as $kpibi_cat_item ) : ?>
@@ -107,14 +120,14 @@ $kpibi_blog_bg = is_home() ? kpibi_f( 'blogue_hero_image', '', kpibi_posts_page_
 <?php if ( is_home() ) : ?>
 <section class="section-cta" id="cta" aria-labelledby="cta-heading">
 	<div class="container">
-		<p class="cta-label"><?php echo esc_html( kpibi_f( 'blogue_cta_label', 'Discutons' ) ); ?></p>
-		<h2 id="cta-heading"><?php echo esc_html( kpibi_f( 'blogue_cta_titre', 'Vous avez des questions?' ) ); ?><br><strong><?php echo esc_html( kpibi_f( 'blogue_cta_titre_fort', 'Parlons-en.' ) ); ?></strong></h2>
-		<p><?php echo esc_html( kpibi_f( 'blogue_cta_texte', 'Un sujet d\'article vous interpelle ou vous vivez le même défi dans votre PME? La première consultation est gratuite et sans engagement.' ) ); ?></p>
+		<p class="cta-label"><?php echo esc_html( kpibi_f( 'blogue_cta_label', 'Discutons', $kpibi_blog_page ) ); ?></p>
+		<h2 id="cta-heading"><?php echo esc_html( kpibi_f( 'blogue_cta_titre', 'Vous avez des questions?', $kpibi_blog_page ) ); ?><br><strong><?php echo esc_html( kpibi_f( 'blogue_cta_titre_fort', 'Parlons-en.', $kpibi_blog_page ) ); ?></strong></h2>
+		<p><?php echo esc_html( kpibi_f( 'blogue_cta_texte', 'Un sujet d\'article vous interpelle ou vous vivez le même défi dans votre PME? La première consultation est gratuite et sans engagement.', $kpibi_blog_page ) ); ?></p>
 		<div class="cta-actions">
-			<a href="<?php echo esc_url( kpibi_f( 'blogue_cta_btn1_url', 'mailto:' . get_theme_mod( 'kpibi_email', 'info@kpibi.com' ) ) ); ?>" class="btn btn-primary" style="font-size:16px;padding:14px 32px;"><?php echo esc_html( kpibi_f( 'blogue_cta_btn1_texte', 'Réserver ma consultation gratuite' ) ); ?></a>
-			<a href="<?php echo esc_url( kpibi_link( kpibi_f( 'blogue_cta_btn2_url', '' ), 'forfait' ) ); ?>" class="btn btn-outline" style="font-size:16px;padding:14px 32px;"><?php echo esc_html( kpibi_f( 'blogue_cta_btn2_texte', 'Voir le forfait' ) ); ?></a>
+			<a href="<?php echo esc_url( kpibi_f( 'blogue_cta_btn1_url', 'mailto:' . get_theme_mod( 'kpibi_email', 'info@kpibi.com' ), $kpibi_blog_page ) ); ?>" class="btn btn-primary" style="font-size:16px;padding:14px 32px;"><?php echo esc_html( kpibi_f( 'blogue_cta_btn1_texte', 'Réserver ma consultation gratuite', $kpibi_blog_page ) ); ?></a>
+			<a href="<?php echo esc_url( kpibi_link( kpibi_f( 'blogue_cta_btn2_url', '', $kpibi_blog_page ), 'forfait' ) ); ?>" class="btn btn-outline" style="font-size:16px;padding:14px 32px;"><?php echo esc_html( kpibi_f( 'blogue_cta_btn2_texte', 'Voir le forfait', $kpibi_blog_page ) ); ?></a>
 		</div>
-		<p class="cta-guarantee"><?php echo esc_html( kpibi_f( 'blogue_cta_garantie', 'Sans engagement · Réponse en moins de 24h · Expertise locale québécoise' ) ); ?></p>
+		<p class="cta-guarantee"><?php echo esc_html( kpibi_f( 'blogue_cta_garantie', 'Sans engagement · Réponse en moins de 24h · Expertise locale québécoise', $kpibi_blog_page ) ); ?></p>
 	</div>
 </section>
 <?php endif; ?>
